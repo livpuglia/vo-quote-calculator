@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VO Quote Calculator — MEAA 2025</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f1f4f8;
+  min-height: 100vh;
+  color: #1e293b;
+}
+
+.app {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+}
+
+/* ── Header ── */
+.header { margin-bottom: 24px; }
+.header h1 { font-size: 1.6rem; font-weight: 800; color: #0f172a; }
+.header p { color: #64748b; font-size: 0.85rem; margin-top: 3px; }
+
+/* ── Category tabs ── */
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.tab {
+  padding: 7px 15px;
+  border-radius: 8px;
+  border: 2px solid #e2e8f0;
+  background: white;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #64748b;
+  transition: all 0.13s;
+  user-select: none;
+}
+.tab:hover { border-color: #6366f1; color: #6366f1; }
+.tab.active { background: #6366f1; border-color: #6366f1; color: white; }
+
+/* ── Layout ── */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 780px) {
+  .layout { grid-template-columns: 1fr; }
+  .quote-sticky { position: static !important; }
+}
+
+/* ── Cards ── */
+.card {
+  background: white;
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+.card:last-child { margin-bottom: 0; }
+.card-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-bottom: 14px;
+}
+
+/* ── Field rows ── */
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+.field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 7px;
+}
+
+/* ── Radio pill buttons ── */
+.pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  padding: 6px 13px;
+  border-radius: 7px;
+  border: 1.5px solid #e2e8f0;
+  background: white;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #64748b;
+  transition: all 0.13s;
+  user-select: none;
+}
+.pill input[type="radio"] { display: none; }
+.pill:hover { border-color: #6366f1; color: #6366f1; }
+.pill.selected { background: #eef2ff; border-color: #6366f1; color: #4338ca; font-weight: 600; }
+
+/* ── Platform chips ── */
+.platform-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pchip {
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background: white;
+  cursor: pointer;
+  transition: all 0.13s;
+  user-select: none;
+}
+.pchip:hover { border-color: #6366f1; }
+.pchip.selected { background: #eef2ff; border-color: #6366f1; }
+.pchip-name { font-size: 0.82rem; font-weight: 600; color: #374151; }
+.pchip.selected .pchip-name { color: #4338ca; }
+.pchip-sub { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
+.pchip.selected .pchip-sub { color: #818cf8; }
+.pchip-badge {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  background: #fef9c3;
+  color: #92400e;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+/* ── Number input ── */
+input[type="number"] {
+  padding: 7px 10px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #1e293b;
+  width: 100px;
+  background: white;
+}
+input[type="number"]:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+.field-note { font-size: 0.72rem; color: #94a3b8; margin-top: 5px; }
+
+/* ── Two col ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 500px) { .two-col { grid-template-columns: 1fr; } }
+
+/* ── Info box ── */
+.info-box {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 0.77rem;
+  color: #78350f;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+/* ── Toggle switches ── */
+.loading-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+.loading-row:last-child { border-bottom: none; padding-bottom: 0; }
+.toggle {
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  background: #e2e8f0;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+.toggle.on { background: #6366f1; }
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: white;
+  top: 3px; left: 3px;
+  transition: transform 0.15s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle.on::after { transform: translateX(18px); }
+.loading-body { flex: 1; }
+.loading-title { font-size: 0.83rem; font-weight: 600; color: #1e293b; }
+.loading-desc { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+.loading-extras { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: #94a3b8; }
+.loading-extras input[type="number"] { width: 60px; padding: 4px 8px; font-size: 0.78rem; }
+
+/* ── Quote panel ── */
+.quote-sticky { position: sticky; top: 28px; }
+.quote-panel {
+  background: #0f172a;
+  border-radius: 16px;
+  padding: 22px 22px 20px;
+  color: white;
+}
+.quote-panel-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #475569;
+  margin-bottom: 16px;
+}
+.q-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 5px 0;
+  font-size: 0.83rem;
+  color: #94a3b8;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  gap: 8px;
+}
+.q-line:last-of-type { border-bottom: none; }
+.q-label { flex: 1; }
+.q-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.q-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 12px 0; }
+.q-subtotal { display: flex; justify-content: space-between; font-size: 0.8rem; color: #64748b; padding: 4px 0; }
+.q-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 0 0;
+}
+.q-total-label { font-size: 1rem; font-weight: 700; color: white; }
+.q-total-amount { font-size: 1.6rem; font-weight: 800; color: #818cf8; font-variant-numeric: tabular-nums; }
+.q-super-note { font-size: 0.72rem; color: #475569; margin-top: 4px; text-align: right; }
+.q-warn { font-size: 0.75rem; color: #fbbf24; padding: 5px 0; }
+.q-empty { text-align: center; padding: 28px 0; color: #334155; font-size: 0.83rem; }
+
+.copy-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 0;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 9px;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.13s;
+  letter-spacing: 0.02em;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.13); color: white; }
+
+.footer { text-align: center; color: #94a3b8; font-size: 0.72rem; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>🎙 Voiceover Quote Calculator</h1>
+    <p>MEAA Australian Industry Rate Card · Effective March 2025 · All rates are minimum industry rates (excl. superannuation)</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" data-cat="visual">Visual Commercial</div>
+    <div class="tab" data-cat="audio">Audio Commercial</div>
+    <div class="tab" data-cat="noncomm">Non-Commercial</div>
+    <div class="tab" data-cat="adr">ADR</div>
+    <div class="tab" data-cat="audiobook">Audiobooks</div>
+    <div class="tab" data-cat="telephony">Telephony</div>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT: INPUTS -->
+    <div id="left-panel">
+
+      <!-- ===== VISUAL COMMERCIAL ===== -->
+      <div id="sec-visual">
+        <div class="card">
+          <div class="card-label">Job Details</div>
+          <div class="field">
+            <span class="field-label">Ad Length</span>
+            <div class="pill-group">
+              <label class="pill selected"><input type="radio" name="vis-len" value="6"> 1×6/10 sec</label>
+              <label class="pill"><input type="radio" name="vis-len" value="15"> 1×15/30 sec</label>
+              <label class="pill"><input type="radio" name="vis-len" value="45"> 1×45/60 sec</label>
+              <label class="pill"><input type="radio" name="vis-len" value="90"> 1×90 sec</label>
+              <label class="pill"><input type="radio" name="vis-len" value="120"> 1×2 min</label>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <span class="field-label">Coverage</span>
+              <div class="pill-group">
+                <label class="pill selected"><input type="radio" name="vis-cov" value="national"> National</label>
+                <label class="pill"><input type="radio" name="vis-cov" value="state"> Single State</label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Usage Period</span>
+              <div class="pill-group">
+                <label class="pill"><input type="radio" name="vis-per" value="3"> 3 mth</label>
+                <label class="pill"><input type="radio" name="vis-per" value="46"> 4–6 mth</label>
+                <label class="pill selected"><input type="radio" name="vis-per" value="12"> 12 mth</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Platforms</div>
+          <p class="field-note" style="margin-bottom:12px;">Select all platforms this commercial will run on. Bundle pricing applies to TV, BVOD, SVOD &amp; Social Media when national.</p>
+          <div class="platform-grid" id="vis-plat-grid">
+            <div class="pchip" data-p="tv" data-bundle="yes">
+              <div class="pchip-name">Television</div>
+              <div class="pchip-sub">Seven, Nine, Ten…</div>
+            </div>
+            <div class="pchip" data-p="bvod" data-bundle="yes">
+              <div class="pchip-name">BVOD</div>
+              <div class="pchip-sub">Seven Plus, 9Now…</div>
+            </div>
+            <div class="pchip" data-p="svod" data-bundle="yes">
+              <div class="pchip-name">SVOD</div>
+              <div class="pchip-sub">Netflix, Amazon…</div>
+            </div>
+            <div class="pchip" data-p="social" data-bundle="yes">
+              <div class="pchip-name">Social Media</div>
+              <div class="pchip-sub">Meta, TikTok…</div>
+            </div>
+            <div class="pchip" data-p="dooh" data-bundle="no">
+              <div class="pchip-name">DOOH</div>
+              <div class="pchip-sub">Billboards, kiosks…</div>
+              <div class="pchip-badge">No bundle</div>
+            </div>
+            <div class="pchip" data-p="cinema" data-bundle="no">
+              <div class="pchip-name">Cinema</div>
+              <div class="pchip-sub">Theatre screens</div>
+              <div class="pchip-badge">No bundle</div>
+            </div>
+            <div class="pchip" data-p="ingame" data-bundle="no">
+              <div class="pchip-name">In-Game/In-App</div>
+              <div class="pchip-sub">IGA / IAA</div>
+              <div class="pchip-badge">No bundle</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== AUDIO COMMERCIAL ===== -->
+      <div id="sec-audio" style="display:none">
+        <div class="card">
+          <div class="card-label">Job Details</div>
+          <p class="field-note" style="margin-bottom:12px;">Rate is per session (up to 5 tracks). No length-based variation for audio.</p>
+          <div class="two-col">
+            <div class="field">
+              <span class="field-label">Coverage</span>
+              <div class="pill-group">
+                <label class="pill selected"><input type="radio" name="aud-cov" value="national"> National</label>
+                <label class="pill"><input type="radio" name="aud-cov" value="state"> Single State</label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Usage Period</span>
+              <div class="pill-group">
+                <label class="pill"><input type="radio" name="aud-per" value="3"> 3 mth</label>
+                <label class="pill"><input type="radio" name="aud-per" value="46"> 4–6 mth</label>
+                <label class="pill selected"><input type="radio" name="aud-per" value="12"> 12 mth</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">Platforms</div>
+          <p class="field-note" style="margin-bottom:12px;">Bundle discount (2nd platform at 50%) applies when both selected at National coverage.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="pchip" data-p="radio" id="aud-radio">
+              <div class="pchip-name">Radio</div>
+              <div class="pchip-sub">AM/FM, DAB+, In-Store…</div>
+            </div>
+            <div class="pchip" data-p="streaming" id="aud-streaming">
+              <div class="pchip-name">Audio Streaming</div>
+              <div class="pchip-sub">Spotify, Podcasts…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== NON-COMMERCIAL ===== -->
+      <div id="sec-noncomm" style="display:none">
+        <div class="card">
+          <div class="card-label">Non-Commercial / Corporate Narration</div>
+          <p class="field-note" style="margin-bottom:14px;">Includes E-Learning, Explainers, Presentations, Case Studies, Hype Reels, Awards Entry, etc.</p>
+          <div class="field">
+            <span class="field-label">Usage Type</span>
+            <div class="pill-group">
+              <label class="pill selected"><input type="radio" name="nc-type" value="internal"> Internal</label>
+              <label class="pill"><input type="radio" name="nc-type" value="internet"> Internet</label>
+              <label class="pill"><input type="radio" name="nc-type" value="intranet"> Intranet E-Learning</label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">Content Duration</span>
+            <div class="pill-group">
+              <label class="pill selected" id="nc-short-pill"><input type="radio" name="nc-dur" value="short"> Up to 3 min <span style="color:#94a3b8;font-weight:400">(30 min session)</span></label>
+              <label class="pill"><input type="radio" name="nc-dur" value="long"> Over 3 min <span style="color:#94a3b8;font-weight:400">(60 min session)</span></label>
+            </div>
+          </div>
+          <div class="info-box" id="nc-info" style="display:none">⚠ Intranet E-Learning is not available for the "Up to 3 min" session. Please select "Over 3 min".</div>
+        </div>
+      </div>
+
+      <!-- ===== ADR ===== -->
+      <div id="sec-adr" style="display:none">
+        <div class="card">
+          <div class="card-label">ADR Type</div>
+          <div class="field">
+            <div class="pill-group">
+              <label class="pill selected"><input type="radio" name="adr-type" value="postsync"> Post Synchronisation</label>
+              <label class="pill"><input type="radio" name="adr-type" value="looping"> Looping</label>
+              <label class="pill"><input type="radio" name="adr-type" value="dubbing"> Dubbing</label>
+            </div>
+          </div>
+
+          <!-- Post sync options -->
+          <div id="adr-postsync">
+            <div class="field">
+              <span class="field-label">Content Length</span>
+              <div class="pill-group">
+                <label class="pill selected"><input type="radio" name="adr-len" value="short"> Up to 60 sec (+$250)</label>
+                <label class="pill"><input type="radio" name="adr-len" value="long"> Over 60 sec (+$320)</label>
+              </div>
+            </div>
+            <div class="info-box">Post Sync is priced at the relevant commercial rate <strong>plus</strong> $250 (≤60 sec) or $320 (>60 sec) per commercial. Use another tab to find the base commercial fee, then add this surcharge.</div>
+          </div>
+
+          <!-- Looping options -->
+          <div id="adr-looping" style="display:none">
+            <div class="field">
+              <span class="field-label">Hours</span>
+              <input type="number" id="adr-loop-hrs" min="4" step="0.5" value="4">
+              <p class="field-note">$125/hr · Minimum 4 hour call · No episode limit</p>
+            </div>
+          </div>
+
+          <!-- Dubbing options -->
+          <div id="adr-dubbing" style="display:none">
+            <div class="field">
+              <span class="field-label">Character Type</span>
+              <div class="pill-group">
+                <label class="pill selected"><input type="radio" name="adr-credit" value="noncredited"> Non-Credited (≤50 words) — $125/hr</label>
+                <label class="pill"><input type="radio" name="adr-credit" value="credited"> Credited Character — $175/hr</label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Hours</span>
+              <input type="number" id="adr-dub-hrs" min="2.5" step="0.5" value="2.5">
+              <p class="field-note">Minimum 2.5 hour call</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== AUDIOBOOKS ===== -->
+      <div id="sec-audiobook" style="display:none">
+        <div class="card">
+          <div class="card-label">Audiobook Narration</div>
+          <div class="field">
+            <span class="field-label">Finished Hours</span>
+            <input type="number" id="ab-hrs" min="0.5" step="0.5" value="1">
+            <p class="field-note">$250 per finished hour · In-studio rate</p>
+          </div>
+          <div class="field">
+            <span class="field-label">Number of Narrators</span>
+            <input type="number" id="ab-narrators" min="1" step="1" value="1">
+            <p class="field-note">$100 preparation fee per narrator when 2 or more narrators</p>
+          </div>
+          <div class="info-box">Home/performer-sourced studio and editing fees are by negotiation. Character loadings and royalties are subject to negotiation.</div>
+        </div>
+      </div>
+
+      <!-- ===== TELEPHONY ===== -->
+      <div id="sec-telephony" style="display:none">
+        <div class="card">
+          <div class="card-label">Telephony — Australian Use Only</div>
+          <div class="field">
+            <span class="field-label">Type</span>
+            <div class="pill-group">
+              <label class="pill selected"><input type="radio" name="tel-type" value="ivr"> IVR System ($475/entity)</label>
+              <label class="pill"><input type="radio" name="tel-type" value="onhold"> On Hold ($370/entity)</label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">Number of Entities</span>
+            <input type="number" id="tel-entities" min="1" step="1" value="1">
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== LOADINGS (shown for visual/audio/adr) ===== -->
+      <div id="loadings-card" class="card">
+        <div class="card-label">Additional Loadings</div>
+
+        <!-- Character voices -->
+        <div class="loading-row">
+          <div class="toggle" id="tog-char"></div>
+          <div class="loading-body">
+            <div class="loading-title">Character Voices</div>
+            <div class="loading-desc">+$220 per character, per track</div>
+          </div>
+          <div class="loading-extras" id="char-extras" style="display:none">
+            <input type="number" id="char-count" min="1" value="1">
+            <span>char ×</span>
+            <input type="number" id="track-count" min="1" value="1">
+            <span>tracks</span>
+          </div>
+        </div>
+
+        <!-- Name association -->
+        <div class="loading-row">
+          <div class="toggle" id="tog-name"></div>
+          <div class="loading-body">
+            <div class="loading-title">Name Association</div>
+            <div class="loading-desc">×2 total fee — performer's name used in campaign</div>
+          </div>
+        </div>
+
+        <!-- Political -->
+        <div class="loading-row">
+          <div class="toggle" id="tog-political"></div>
+          <div class="loading-body">
+            <div class="loading-title">Political Content</div>
+            <div class="loading-desc">×2 total fee</div>
+          </div>
+        </div>
+
+        <!-- Overseas -->
+        <div class="loading-row">
+          <div class="toggle" id="tog-overseas"></div>
+          <div class="loading-body">
+            <div class="loading-title">Overseas Use</div>
+            <div class="loading-desc">Loading applied to total fee</div>
+          </div>
+          <div id="overseas-extra" style="display:none">
+            <select id="overseas-sel" style="border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 8px;font-size:0.78rem;color:#1e293b;background:white;cursor:pointer;">
+              <option value="100">NZ / Singapore / HK (+100%)</option>
+              <option value="200">Asia-Pacific (+200%)</option>
+              <option value="300">UK (+300%)</option>
+              <option value="500">US (+500%)</option>
+              <option value="300b">Europe (+300%)</option>
+              <option value="900">Global (+900%)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Superannuation -->
+        <div class="loading-row">
+          <div class="toggle on" id="tog-super"></div>
+          <div class="loading-body">
+            <div class="loading-title">Superannuation (12%)</div>
+            <div class="loading-desc">Applies to all performers from 1 July 2025 · Not included in base rates</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /left-panel -->
+
+    <!-- RIGHT: QUOTE PANEL -->
+    <div class="quote-sticky">
+      <div class="quote-panel">
+        <div class="quote-panel-title">Quote Breakdown</div>
+        <div id="quote-body"></div>
+        <button class="copy-btn" onclick="copyQuote()">Copy Quote to Clipboard</button>
+      </div>
+
+      <!-- Submission / Research note -->
+      <div class="card" style="margin-top:14px; background:#f8fafc;">
+        <div class="card-label">Quick Rates</div>
+        <div style="font-size:0.78rem; color:#64748b; line-height:1.8;">
+          <div><strong style="color:#374151">Submission:</strong> $220 (all categories)</div>
+          <div><strong style="color:#374151">Research Narration:</strong> $220</div>
+          <div><strong style="color:#374151">Subsequent recording hour:</strong> $220</div>
+          <div style="margin-top:6px; font-size:0.7rem; color:#94a3b8;">Additional usage at a later date: +100% of total fee per key number.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /layout -->
+
+  <p class="footer">MEAA Voiceover Industry Rate Card · Effective March 2025 · Rates are minimum industry rates only — higher rates may be negotiated.</p>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// RATE DATA
+// ─────────────────────────────────────────────
+const VIS = {
+  // [national_12, national_46, national_3, state_12, state_46, state_3]
+  '6':   [865,  700, 530, 545, 475, 400],
+  '15':  [980,  785, 590, 645, 545, 445],
+  '45':  [1045, 830, 615, 705, 590, 465],
+  '90':  [1115, 885, 660, 765, 625, 500],
+  '120': [1175, 935, 695, 805, 670, 525]
+};
+
+const AUD = {
+  // [national_12, national_46, national_3, state_12, state_46, state_3]
+  single: [541, 479, 422, 458, 422, 381],
+  bundle: [811, 718, 633] // national only
+};
+
+const NC = {
+  internal: { short: 325, long: 485 },
+  internet: { short: 380, long: 670 },
+  intranet: { short: null, long: 485 }
+};
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+const S = {
+  cat: 'visual',
+  // visual
+  visLen: '6',
+  visCov: 'national',
+  visPer: '12',
+  visPlatforms: [],
+  // audio
+  audCov: 'national',
+  audPer: '12',
+  audPlatforms: [],
+  // noncomm
+  ncType: 'internal',
+  ncDur: 'short',
+  // adr
+  adrType: 'postsync',
+  adrLen: 'short',
+  adrLoopHrs: 4,
+  adrCredit: 'noncredited',
+  adrDubHrs: 2.5,
+  // audiobook
+  abHrs: 1,
+  abNarrators: 1,
+  // telephony
+  telType: 'ivr',
+  telEntities: 1,
+  // loadings
+  charVoices: false,
+  charCount: 1,
+  trackCount: 1,
+  nameAssoc: false,
+  political: false,
+  overseas: false,
+  overseasPct: 100,
+  super: true
+};
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function fmt(n) {
+  return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function getVisRate(cov, per) {
+  const row = VIS[S.visLen];
+  const colMap = { national: { '12': 0, '46': 1, '3': 2 }, state: { '12': 3, '46': 4, '3': 5 } };
+  return row[colMap[cov][per]];
+}
+
+function getAudRate(cov, per) {
+  const colMap = { national: { '12': 0, '46': 1, '3': 2 }, state: { '12': 3, '46': 4, '3': 5 } };
+  return AUD.single[colMap[cov][per]];
+}
+
+function getAudBundle(per) {
+  const map = { '12': 0, '46': 1, '3': 2 };
+  return AUD.bundle[map[per]];
+}
+
+const platName = { tv: 'Television', bvod: 'BVOD', svod: 'SVOD', social: 'Social Media', dooh: 'DOOH', cinema: 'Cinema', ingame: 'In-Game/In-App', radio: 'Radio', streaming: 'Audio Streaming' };
+const bundleable = ['tv', 'bvod', 'svod', 'social'];
+const nonBundle = ['dooh', 'cinema', 'ingame'];
+
+// ─────────────────────────────────────────────
+// CALCULATE
+// ─────────────────────────────────────────────
+function calculate() {
+  let lines = [];
+  let base = 0;
+  let warn = null;
+
+  if (S.cat === 'visual') {
+    const plats = S.visPlatforms;
+    if (plats.length === 0) return null;
+
+    const cov = S.visCov;
+    const per = S.visPer;
+    const baseRate = getVisRate(cov, per);
+    const natRate  = getVisRate('national', per);
+
+    const selBundle    = plats.filter(p => bundleable.includes(p));
+    const selNonBundle = plats.filter(p => nonBundle.includes(p));
+    const canBundle    = cov === 'national' && selBundle.length > 1;
+
+    if (canBundle) {
+      // 1st at 100%
+      lines.push({ l: `${platName[selBundle[0]]} (1st, full rate)`, a: natRate });
+      base += natRate;
+      // 2nd at 50%
+      if (selBundle.length >= 2) {
+        lines.push({ l: `${platName[selBundle[1]]} (2nd, +50%)`, a: natRate * 0.5 });
+        base += natRate * 0.5;
+      }
+      // 3rd at 5%
+      if (selBundle.length >= 3) {
+        lines.push({ l: `${platName[selBundle[2]]} (3rd, +5%)`, a: natRate * 0.05 });
+        base += natRate * 0.05;
+      }
+      // 4th at 5%
+      if (selBundle.length >= 4) {
+        lines.push({ l: `${platName[selBundle[3]]} (4th, +5%)`, a: natRate * 0.05 });
+        base += natRate * 0.05;
+      }
+    } else {
+      selBundle.forEach(p => {
+        lines.push({ l: platName[p], a: baseRate });
+        base += baseRate;
+      });
+      if (selBundle.length > 1 && cov === 'state') {
+        warn = 'Bundle discount requires National coverage — each platform charged at full rate.';
+      }
+    }
+
+    selNonBundle.forEach(p => {
+      lines.push({ l: `${platName[p]} (separate fee)`, a: baseRate });
+      base += baseRate;
+    });
+
+  } else if (S.cat === 'audio') {
+    const plats = S.audPlatforms;
+    if (plats.length === 0) return null;
+
+    const cov = S.audCov;
+    const per = S.audPer;
+    const hasRadio    = plats.includes('radio');
+    const hasStream   = plats.includes('streaming');
+    const canBundle   = cov === 'national' && hasRadio && hasStream;
+
+    if (canBundle) {
+      const bundleTotal = getAudBundle(per);
+      const nat = getAudRate('national', per);
+      lines.push({ l: 'Radio (1st, full rate)', a: nat });
+      lines.push({ l: 'Audio Streaming (2nd, +50%)', a: nat * 0.5 });
+      base = bundleTotal;
+    } else {
+      if (hasRadio) { const r = getAudRate(cov, per); lines.push({ l: 'Radio', a: r }); base += r; }
+      if (hasStream) { const r = getAudRate(cov, per); lines.push({ l: 'Audio Streaming', a: r }); base += r; }
+      if (hasRadio && hasStream && cov === 'state') {
+        warn = 'Bundle discount requires National coverage.';
+      }
+    }
+
+  } else if (S.cat === 'noncomm') {
+    const rates = NC[S.ncType];
+    const dur = S.ncDur;
+    if (dur === 'short' && rates.short === null) return { lines: [], base: 0, total: 0, superAmt: 0, warn: 'Intranet E-Learning is not available for the "Up to 3 min" session.' };
+    const rate = dur === 'short' ? rates.short : rates.long;
+    const typeLabel = { internal: 'Internal', internet: 'Internet', intranet: 'Intranet E-Learning' }[S.ncType];
+    const durLabel  = dur === 'short' ? 'Up to 3 min (30 min session)' : 'Over 3 min (60 min session)';
+    lines.push({ l: `${typeLabel} — ${durLabel}`, a: rate });
+    base = rate;
+
+  } else if (S.cat === 'adr') {
+    if (S.adrType === 'postsync') {
+      const addon = S.adrLen === 'short' ? 250 : 320;
+      lines.push({ l: `Post Sync surcharge (${S.adrLen === 'short' ? '≤60 sec' : '>60 sec'})`, a: addon });
+      lines.push({ l: 'Base commercial rate — check other tabs', a: null });
+      base = addon;
+    } else if (S.adrType === 'looping') {
+      const hrs = Math.max(4, S.adrLoopHrs);
+      lines.push({ l: `Looping — ${hrs} hrs @ $125/hr`, a: hrs * 125 });
+      base = hrs * 125;
+    } else if (S.adrType === 'dubbing') {
+      const hrs = Math.max(2.5, S.adrDubHrs);
+      const rate = S.adrCredit === 'noncredited' ? 125 : 175;
+      const label = S.adrCredit === 'noncredited' ? 'Non-Credited' : 'Credited';
+      lines.push({ l: `Dubbing (${label}) — ${hrs} hrs @ $${rate}/hr`, a: hrs * rate });
+      base = hrs * rate;
+    }
+
+  } else if (S.cat === 'audiobook') {
+    const fee = S.abHrs * 250;
+    lines.push({ l: `Narration — ${S.abHrs} finished hrs @ $250`, a: fee });
+    base = fee;
+    if (S.abNarrators >= 2) {
+      const prep = S.abNarrators * 100;
+      lines.push({ l: `Preparation fee — ${S.abNarrators} narrators @ $100`, a: prep });
+      base += prep;
+    }
+
+  } else if (S.cat === 'telephony') {
+    const rate  = S.telType === 'ivr' ? 475 : 370;
+    const label = S.telType === 'ivr' ? 'IVR' : 'On Hold';
+    const total = rate * S.telEntities;
+    lines.push({ l: `${label} — ${S.telEntities} ${S.telEntities === 1 ? 'entity' : 'entities'} @ $${rate}`, a: total });
+    base = total;
+  }
+
+  // ── Loadings ──
+  const loadingCats = ['visual', 'audio', 'adr'];
+  let multiplier = 1;
+  let mLabels    = [];
+  let charFee    = 0;
+  let overseasFee = 0;
+
+  if (loadingCats.includes(S.cat)) {
+    if (S.charVoices && (S.cat === 'visual' || S.cat === 'audio')) {
+      charFee = S.charCount * S.trackCount * 220;
+    }
+    if (S.nameAssoc) { multiplier *= 2; mLabels.push('Name Association ×2'); }
+    if (S.political)  { multiplier *= 2; mLabels.push('Political ×2'); }
+  }
+
+  const subtotal1 = (base + charFee) * multiplier;
+
+  if (loadingCats.includes(S.cat) && S.overseas) {
+    overseasFee = subtotal1 * (S.overseasPct / 100);
+  }
+
+  const subtotal = subtotal1 + overseasFee;
+  const superAmt = S.super ? subtotal * 0.12 : 0;
+  const total    = subtotal + superAmt;
+
+  return { lines, base, charFee, multiplier, mLabels, overseasFee, subtotal, superAmt, total, warn };
+}
+
+// ─────────────────────────────────────────────
+// RENDER QUOTE
+// ─────────────────────────────────────────────
+function renderQuote() {
+  const body = document.getElementById('quote-body');
+  const result = calculate();
+
+  if (!result) {
+    body.innerHTML = '<div class="q-empty">Select options on the left to generate a quote.</div>';
+    return;
+  }
+
+  if (result.warn && result.lines.length === 0) {
+    body.innerHTML = `<div class="q-warn">⚠ ${result.warn}</div>`;
+    return;
+  }
+
+  let html = '';
+  if (result.warn) html += `<div class="q-warn">⚠ ${result.warn}</div>`;
+
+  result.lines.forEach(line => {
+    if (line.a === null) {
+      html += `<div class="q-line"><span class="q-label">${line.l}</span><span class="q-amount" style="color:#475569;font-style:italic">— see other tab</span></div>`;
+    } else {
+      html += `<div class="q-line"><span class="q-label">${line.l}</span><span class="q-amount">${fmt(line.a)}</span></div>`;
+    }
+  });
+
+  const showLoadings = ['visual','audio','adr'].includes(S.cat);
+  let loadingSection = '';
+
+  if (showLoadings) {
+    if (result.charFee > 0) {
+      loadingSection += `<div class="q-line"><span class="q-label">Character Voices (${S.charCount}×${S.trackCount}×$220)</span><span class="q-amount">${fmt(result.charFee)}</span></div>`;
+    }
+    if (result.multiplier > 1) {
+      loadingSection += `<div class="q-line"><span class="q-label">${result.mLabels.join(' + ')}</span><span class="q-amount" style="color:#fbbf24">×${result.multiplier}</span></div>`;
+    }
+    if (result.overseasFee > 0) {
+      loadingSection += `<div class="q-line"><span class="q-label">Overseas loading (+${S.overseasPct}%)</span><span class="q-amount">${fmt(result.overseasFee)}</span></div>`;
+    }
+  }
+
+  if (loadingSection) {
+    html += `<div class="q-divider"></div>${loadingSection}`;
+  }
+
+  html += `<div class="q-divider"></div>`;
+
+  if (S.super) {
+    html += `<div class="q-subtotal"><span>Subtotal</span><span>${fmt(result.subtotal)}</span></div>`;
+    html += `<div class="q-subtotal"><span>Superannuation (12%)</span><span>${fmt(result.superAmt)}</span></div>`;
+  }
+
+  html += `<div class="q-total">
+    <span class="q-total-label">TOTAL</span>
+    <span class="q-total-amount">${fmt(result.total)}</span>
+  </div>`;
+
+  if (!S.super && result.total > 0) {
+    html += `<div class="q-super-note">+ Super (12%): ${fmt(result.subtotal * 0.12)} — required by law</div>`;
+  }
+
+  body.innerHTML = html;
+}
+
+// ─────────────────────────────────────────────
+// COPY TO CLIPBOARD
+// ─────────────────────────────────────────────
+function copyQuote() {
+  const result = calculate();
+  if (!result || result.total === 0) return;
+
+  const catLabels = { visual: 'Visual Commercial', audio: 'Audio Commercial', noncomm: 'Non-Commercial', adr: 'ADR', audiobook: 'Audiobook', telephony: 'Telephony' };
+  let text = `MEAA Voiceover Quote — ${catLabels[S.cat]}\n`;
+  text += `Date: ${new Date().toLocaleDateString('en-AU')}\n`;
+  text += `${'─'.repeat(40)}\n`;
+
+  result.lines.forEach(l => {
+    if (l.a !== null) text += `${l.l}: ${fmt(l.a)}\n`;
+    else text += `${l.l}: [see base commercial rate]\n`;
+  });
+
+  if (['visual','audio','adr'].includes(S.cat)) {
+    if (result.charFee > 0) text += `Character Voices: ${fmt(result.charFee)}\n`;
+    if (result.multiplier > 1) text += `${result.mLabels.join(' + ')}: ×${result.multiplier}\n`;
+    if (result.overseasFee > 0) text += `Overseas loading (+${S.overseasPct}%): ${fmt(result.overseasFee)}\n`;
+  }
+
+  text += `${'─'.repeat(40)}\n`;
+  if (S.super) {
+    text += `Subtotal: ${fmt(result.subtotal)}\n`;
+    text += `Superannuation (12%): ${fmt(result.superAmt)}\n`;
+  }
+  text += `TOTAL: ${fmt(result.total)}\n`;
+  text += `\nBased on MEAA Australian Voiceover Industry Rate Card (effective March 2025).\nRates are minimum industry rates — all amounts AUD excl. GST.`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied to clipboard!';
+    setTimeout(() => btn.textContent = orig, 2500);
+  });
+}
+
+// ─────────────────────────────────────────────
+// WIRE UP EVENTS
+// ─────────────────────────────────────────────
+
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    S.cat = tab.dataset.cat;
+
+    const secs = ['visual','audio','noncomm','adr','audiobook','telephony'];
+    secs.forEach(s => {
+      const el = document.getElementById(`sec-${s}`);
+      if (el) el.style.display = s === S.cat ? '' : 'none';
+    });
+
+    // Show/hide loadings
+    const lc = document.getElementById('loadings-card');
+    lc.style.display = ['visual','audio','adr'].includes(S.cat) ? '' : 'none';
+
+    renderQuote();
+  });
+});
+
+// Generic radio group wiring
+function wireRadios(name, stateKey, onChange) {
+  document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+    r.addEventListener('change', () => {
+      document.querySelectorAll(`input[name="${name}"]`).forEach(i => {
+        i.closest('.pill').classList.toggle('selected', i.checked);
+      });
+      S[stateKey] = r.value;
+      if (onChange) onChange(r.value);
+      renderQuote();
+    });
+  });
+  // Set initial visual state
+  const checked = document.querySelector(`input[name="${name}"]:checked`);
+  if (checked) checked.closest('.pill').classList.add('selected');
+}
+
+wireRadios('vis-len', 'visLen');
+wireRadios('vis-cov', 'visCov');
+wireRadios('vis-per', 'visPer');
+wireRadios('aud-cov', 'audCov');
+wireRadios('aud-per', 'audPer');
+wireRadios('nc-type', 'ncType', (v) => {
+  const info = document.getElementById('nc-info');
+  info.style.display = (v === 'intranet' && S.ncDur === 'short') ? '' : 'none';
+});
+wireRadios('nc-dur', 'ncDur', (v) => {
+  const info = document.getElementById('nc-info');
+  info.style.display = (S.ncType === 'intranet' && v === 'short') ? '' : 'none';
+});
+wireRadios('adr-type', 'adrType', (v) => {
+  document.getElementById('adr-postsync').style.display = v === 'postsync' ? '' : 'none';
+  document.getElementById('adr-looping').style.display  = v === 'looping'  ? '' : 'none';
+  document.getElementById('adr-dubbing').style.display  = v === 'dubbing'  ? '' : 'none';
+});
+wireRadios('adr-len', 'adrLen');
+wireRadios('adr-credit', 'adrCredit');
+wireRadios('tel-type', 'telType');
+
+// Visual platform chips
+document.querySelectorAll('#vis-plat-grid .pchip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    chip.classList.toggle('selected');
+    const p = chip.dataset.p;
+    const i = S.visPlatforms.indexOf(p);
+    if (i > -1) S.visPlatforms.splice(i, 1);
+    else S.visPlatforms.push(p);
+    renderQuote();
+  });
+});
+
+// Audio platform chips
+['aud-radio','aud-streaming'].forEach(id => {
+  const chip = document.getElementById(id);
+  chip.addEventListener('click', () => {
+    chip.classList.toggle('selected');
+    const p = chip.dataset.p;
+    const i = S.audPlatforms.indexOf(p);
+    if (i > -1) S.audPlatforms.splice(i, 1);
+    else S.audPlatforms.push(p);
+    renderQuote();
+  });
+});
+
+// Number inputs
+function wireNum(id, key, min) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    S[key] = Math.max(min, parseFloat(el.value) || min);
+    renderQuote();
+  });
+}
+wireNum('adr-loop-hrs', 'adrLoopHrs', 4);
+wireNum('adr-dub-hrs',  'adrDubHrs',  2.5);
+wireNum('ab-hrs',       'abHrs',       0.5);
+wireNum('ab-narrators', 'abNarrators', 1);
+wireNum('tel-entities', 'telEntities', 1);
+wireNum('char-count',   'charCount',   1);
+wireNum('track-count',  'trackCount',  1);
+
+// Overseas select
+document.getElementById('overseas-sel').addEventListener('change', e => {
+  const val = e.target.value.replace('b',''); // handle '300b' for Europe
+  S.overseasPct = parseInt(val);
+  renderQuote();
+});
+
+// Toggle switches
+function wireToggle(id, stateKey, onToggle) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', () => {
+    el.classList.toggle('on');
+    S[stateKey] = el.classList.contains('on');
+    if (onToggle) onToggle(S[stateKey]);
+    renderQuote();
+  });
+}
+
+wireToggle('tog-char', 'charVoices', (on) => {
+  document.getElementById('char-extras').style.display = on ? '' : 'none';
+});
+wireToggle('tog-name',     'nameAssoc');
+wireToggle('tog-political','political');
+wireToggle('tog-overseas', 'overseas', (on) => {
+  document.getElementById('overseas-extra').style.display = on ? '' : 'none';
+});
+wireToggle('tog-super', 'super');
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+renderQuote();
+</script>
+</body>
+</html>
